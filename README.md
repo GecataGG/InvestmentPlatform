@@ -301,8 +301,8 @@ TradingController → TradingService.PlaceMarketOrderAsync()
 
 ### 1. Клониране
 ```bash
-git clone https://github.com/<потребител>/<хранилище>.git
-cd <хранилище>
+git clone https://github.com/<GecataGG>/<InvestmentPlatform>.git
+cd <InvestmentPlatform>
 ```
 
 ### 2. Връзка с базата
