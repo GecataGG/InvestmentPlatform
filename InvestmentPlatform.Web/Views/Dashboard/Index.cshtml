@@ -1,0 +1,167 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Табло";
+    var s = Model.Summary;
+}
+
+<h2 class="mb-4">Табло</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Обща стойност</div>
+            <div class="stat-value">@DisplayHelpers.Money(s.TotalValue)</div>
+            <div class="small @DisplayHelpers.ChangeClass(s.TotalProfitLoss)">
+                @DisplayHelpers.SignedMoney(s.TotalProfitLoss) (@DisplayHelpers.Percent(s.TotalReturnPercent))
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Свободни средства</div>
+            <div class="stat-value">@DisplayHelpers.Money(s.CashBalance)</div>
+            <div class="small text-muted">Начален капитал: @DisplayHelpers.Money(s.InitialBalance)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Стойност на позициите</div>
+            <div class="stat-value">@DisplayHelpers.Money(s.HoldingsValue)</div>
+            <div class="small @DisplayHelpers.ChangeClass(s.UnrealizedProfitLoss)">
+                Нереализиран: @DisplayHelpers.SignedMoney(s.UnrealizedProfitLoss)
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Чакащи поръчки</div>
+            <div class="stat-value">@Model.PendingOrdersCount</div>
+            <div class="small @DisplayHelpers.ChangeClass(s.RealizedProfitLoss)">
+                Реализиран: @DisplayHelpers.SignedMoney(s.RealizedProfitLoss)
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Моите позиции</strong>
+                <a asp-controller="Portfolio" asp-action="Index" class="small">Целият портфейл →</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!s.Holdings.Any())
+                {
+                    <div class="p-4 text-center text-muted">
+                        Още нямате активи. <a asp-controller="Assets" asp-action="Index">Разгледайте каталога</a>
+                        и направете първата си виртуална покупка.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr><th>Актив</th><th class="text-end">Количество</th><th class="text-end">Стойност</th><th class="text-end">Печалба/загуба</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var h in s.Holdings.Take(5))
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Assets" asp-action="Details" asp-route-id="@h.AssetId" class="fw-bold">@h.Symbol</a> <small class="text-muted">@h.Name</small></td>
+                                        <td class="text-end">@DisplayHelpers.Quantity(h.Quantity)</td>
+                                        <td class="text-end">@DisplayHelpers.Money(h.MarketValue)</td>
+                                        <td class="text-end @DisplayHelpers.ChangeClass(h.UnrealizedProfitLoss)">
+                                            @DisplayHelpers.SignedMoney(h.UnrealizedProfitLoss) (@DisplayHelpers.Percent(h.UnrealizedProfitLossPercent))
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white"><strong>Най-голям ръст днес</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var a in Model.TopGainers)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a asp-controller="Assets" asp-action="Details" asp-route-id="@a.Id" class="fw-bold">@a.Symbol</a>
+                        <span>@DisplayHelpers.Money(a.CurrentPrice) <span class="@DisplayHelpers.ChangeClass(a.ChangePercent)">@DisplayHelpers.Percent(a.ChangePercent)</span></span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Последни сделки</strong>
+                <a asp-controller="Orders" asp-action="Index" class="small">Всички поръчки →</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.RecentTransactions.Any())
+                {
+                    <div class="p-4 text-center text-muted">Още нямате сделки.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table mb-0">
+                            <thead class="table-light">
+                                <tr><th>Дата</th><th>Вид</th><th>Актив</th><th class="text-end">Количество</th><th class="text-end">Цена</th><th class="text-end">Общо</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model.RecentTransactions)
+                                {
+                                    <tr>
+                                        <td class="small">@t.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td><span class="badge @(t.TransactionType == TransactionType.Buy ? "bg-success" : "bg-danger")">@(t.TransactionType == TransactionType.Buy ? "Покупка" : "Продажба")</span></td>
+                                        <td class="fw-bold">@t.Symbol</td>
+                                        <td class="text-end">@DisplayHelpers.Quantity(t.Quantity)</td>
+                                        <td class="text-end">@DisplayHelpers.Money(t.Price)</td>
+                                        <td class="text-end">@DisplayHelpers.Money(t.TotalAmount)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Наблюдавани</strong>
+                <a asp-controller="Watchlist" asp-action="Index" class="small">Списъкът →</a>
+            </div>
+            @if (!Model.Watchlist.Items.Any())
+            {
+                <div class="p-4 text-center text-muted small">Добавете активи със звездичката на страницата им.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var w in Model.Watchlist.Items.Take(6))
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <a asp-controller="Assets" asp-action="Details" asp-route-id="@w.AssetId" class="fw-bold">@w.Symbol</a>
+                            <span>@DisplayHelpers.Money(w.CurrentPrice) <span class="@DisplayHelpers.ChangeClass(w.ChangePercent)">@DisplayHelpers.Percent(w.ChangePercent)</span></span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

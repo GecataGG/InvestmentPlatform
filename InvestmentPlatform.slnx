@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="InvestmentPlatform.Core/InvestmentPlatform.Core.csproj" />
+  <Project Path="InvestmentPlatform.Data/InvestmentPlatform.Data.csproj" />
+  <Project Path="InvestmentPlatform.Tests/InvestmentPlatform.Tests.csproj" Id="723cee0d-6f75-4577-a8b4-41836d91e730" />
+  <Project Path="InvestmentPlatform.Web/InvestmentPlatform.Web.csproj" Id="c40285b4-2a8d-4ce9-a6b1-3d99f8bde355" />
+</Solution>

@@ -1,0 +1,91 @@
+﻿@model AlertsViewModel
+@{
+    ViewData["Title"] = "Известия";
+}
+
+<h2 class="mb-3"><i class="bi bi-bell"></i> Ценови известия</h2>
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white"><strong>Ново известие</strong></div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small">Актив</label>
+                        <select asp-for="NewAlert.AssetId" class="form-select" required>
+                            <option value="">Изберете…</option>
+                            @foreach (var a in Model.Assets)
+                            {
+                                <option value="@a.Id">@a.Symbol – @a.Name (@DisplayHelpers.Money(a.CurrentPrice))</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Условие</label>
+                        <select asp-for="NewAlert.Condition" class="form-select">
+                            <option value="Above">Цената се покачи до или над</option>
+                            <option value="Below">Цената падне до или под</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Целева цена</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="NewAlert.TargetPrice" type="number" step="0.01" min="0.01" class="form-control" value="" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Създай известие</button>
+                </form>
+                <p class="small text-muted mt-3 mb-0">
+                    Известието само ви уведомява – за автоматична покупка или продажба използвайте лимитирана поръчка.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            @if (!Model.Alerts.Any())
+            {
+                <div class="p-4 text-center text-muted">Нямате ценови известия.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Актив</th><th>Условие</th><th class="text-end">Текуща цена</th><th>Статус</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var al in Model.Alerts)
+                            {
+                                <tr class="@(al.IsTriggered ? "table-success" : "")">
+                                    <td><a asp-controller="Assets" asp-action="Details" asp-route-id="@al.AssetId" class="fw-bold">@al.Symbol</a> <small class="text-muted">@al.AssetName</small></td>
+                                    <td>@(al.Condition == AlertCondition.Above ? "≥" : "≤") @DisplayHelpers.Money(al.TargetPrice)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(al.CurrentPrice)</td>
+                                    <td>
+                                        @if (al.IsTriggered)
+                                        {
+                                            <span class="badge bg-success"><i class="bi bi-bell-fill"></i> Задействано</span>
+                                            <div class="small text-muted">@al.TriggeredAt?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">Активно</span>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <form asp-action="Delete" asp-route-id="@al.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Изтрий"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

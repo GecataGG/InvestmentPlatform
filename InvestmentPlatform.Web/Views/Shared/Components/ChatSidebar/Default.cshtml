@@ -1,0 +1,55 @@
+﻿@model ChatSidebarViewModel
+
+<button type="button" class="chat-fab" id="chatFab" aria-label="Отвори AI асистента" title="AI асистент">
+    <i class="bi bi-chat-dots-fill"></i>
+</button>
+
+<aside class="chat-panel" id="chatPanel" aria-hidden="true" aria-label="AI асистент"
+       data-asset-id="@Model.AssetId">
+    @Html.AntiForgeryToken()
+
+    <div class="chat-header">
+        <div>
+            <i class="bi bi-robot"></i> <strong>Инвест Асистент</strong>
+            @if (Model.IsDemoMode)
+            {
+                <span class="badge bg-warning text-dark ms-1" title="Няма настроен API ключ – отговорите са от учебните материали">демо</span>
+            }
+        </div>
+        <div>
+            <button type="button" id="chatHistoryBtn" title="Предишни разговори"><i class="bi bi-clock-history"></i></button>
+            <button type="button" id="chatNewBtn" title="Нов разговор"><i class="bi bi-plus-lg"></i></button>
+            <button type="button" id="chatCloseBtn" title="Затвори"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.AssetSymbol))
+    {
+        <div class="chat-context"><i class="bi bi-pin-angle"></i> Контекст: разглеждате <strong>@Model.AssetSymbol</strong></div>
+    }
+
+    <div class="chat-history d-none" id="chatHistory">
+        <div class="chat-history-title">Предишни разговори</div>
+        <div id="chatHistoryList" class="list-group list-group-flush"></div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages"></div>
+
+    <div class="chat-suggestions" id="chatSuggestions">
+        <button type="button" data-chat-question="Какво е ETF и с какво се различава от акция?">Какво е ETF?</button>
+        <button type="button" data-chat-question="Каква е разликата между пазарна и лимитирана поръчка?">Market или Limit поръчка?</button>
+        <button type="button" data-chat-question="Какво е диверсификация и защо е важна?">Диверсификация</button>
+        <button type="button" data-chat-question="Как да направя първата си виртуална покупка в платформата?">Как да купя акция?</button>
+        @if (!string.IsNullOrEmpty(Model.AssetSymbol))
+        {
+            <button type="button" data-chat-question="Какви са основните рискове при инвестиция в @Model.AssetSymbol?">Рискове при @Model.AssetSymbol</button>
+        }
+    </div>
+
+    <form class="chat-input" id="chatForm">
+        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Задай въпрос за инвестиции…" aria-label="Съобщение"></textarea>
+        <button type="submit" id="chatSendBtn" title="Изпрати"><i class="bi bi-send-fill"></i></button>
+    </form>
+
+    <div class="chat-disclaimer">Образователна информация – не е инвестиционен съвет.</div>
+</aside>

@@ -1,0 +1,115 @@
+﻿@model PortfolioSummaryDto
+@{
+    ViewData["Title"] = "Портфейл";
+
+    // Данни за кръговата графика: позициите + свободните пари
+    var labels = Model.Holdings.Select(h => h.Symbol).Append("Свободни средства").ToList();
+    var values = Model.Holdings.Select(h => h.MarketValue).Append(Model.CashBalance).ToList();
+}
+
+<h2 class="mb-4">Портфейл</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Обща стойност</div>
+            <div class="stat-value">@DisplayHelpers.Money(Model.TotalValue)</div>
+            <div class="small @DisplayHelpers.ChangeClass(Model.TotalProfitLoss)">
+                @DisplayHelpers.SignedMoney(Model.TotalProfitLoss) (@DisplayHelpers.Percent(Model.TotalReturnPercent)) от началото
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Инвестирани</div>
+            <div class="stat-value">@DisplayHelpers.Money(Model.TotalCostBasis)</div>
+            <div class="small text-muted">Текуща стойност: @DisplayHelpers.Money(Model.HoldingsValue)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Нереализирана печалба</div>
+            <div class="stat-value @DisplayHelpers.ChangeClass(Model.UnrealizedProfitLoss)">@DisplayHelpers.SignedMoney(Model.UnrealizedProfitLoss)</div>
+            <div class="small @DisplayHelpers.ChangeClass(Model.UnrealizedProfitLossPercent)">@DisplayHelpers.Percent(Model.UnrealizedProfitLossPercent)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card p-3 h-100">
+            <div class="stat-label">Реализирана печалба</div>
+            <div class="stat-value @DisplayHelpers.ChangeClass(Model.RealizedProfitLoss)">@DisplayHelpers.SignedMoney(Model.RealizedProfitLoss)</div>
+            <div class="small text-muted">От продажби</div>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Holdings.Any())
+{
+    <div class="card p-5 text-center">
+        <i class="bi bi-briefcase fs-1 text-muted"></i>
+        <p class="mt-3 mb-3">Портфейлът е празен. Имате @DisplayHelpers.Money(Model.CashBalance) виртуални средства за първата си инвестиция.</p>
+        <div><a class="btn btn-primary" asp-controller="Assets" asp-action="Index">Разгледай активите</a></div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header bg-white"><strong>Разпределение</strong></div>
+                <div class="card-body">
+                    <canvas id="allocationChart"
+                            data-labels="@System.Text.Json.JsonSerializer.Serialize(labels)"
+                            data-values="@System.Text.Json.JsonSerializer.Serialize(values)"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header bg-white"><strong>Позиции</strong></div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Актив</th>
+                                <th class="text-end">Кол.</th>
+                                <th class="text-end">Ср. цена</th>
+                                <th class="text-end">Цена</th>
+                                <th class="text-end">Днес</th>
+                                <th class="text-end">Стойност</th>
+                                <th class="text-end">Печалба/загуба</th>
+                                <th class="text-end">Дял</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.Holdings)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Assets" asp-action="Details" asp-route-id="@h.AssetId" class="fw-bold">@h.Symbol</a>
+                                        <div class="text-muted">@h.Name</div>
+                                    </td>
+                                    <td class="text-end">@DisplayHelpers.Quantity(h.Quantity)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(h.AveragePurchasePrice)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(h.CurrentPrice)</td>
+                                    <td class="text-end @DisplayHelpers.ChangeClass(h.DayChangePercent)">@DisplayHelpers.Percent(h.DayChangePercent)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(h.MarketValue)</td>
+                                    <td class="text-end @DisplayHelpers.ChangeClass(h.UnrealizedProfitLoss)">
+                                        @DisplayHelpers.SignedMoney(h.UnrealizedProfitLoss)
+                                        <div>@DisplayHelpers.Percent(h.UnrealizedProfitLossPercent)</div>
+                                    </td>
+                                    <td class="text-end">@h.AllocationPercent.ToString("N1")%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="~/js/portfolio.js" asp-append-version="true"></script>
+}

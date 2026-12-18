@@ -1,0 +1,246 @@
+﻿@model AssetDetailsViewModel
+@{
+    var a = Model.Asset;
+    ViewData["Title"] = $"{a.Symbol} – {a.Name}";
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+
+    // Чатът знае кой актив гледа потребителят
+    ViewData["ChatAssetId"] = a.Id;
+    ViewData["ChatAssetSymbol"] = a.Symbol;
+
+    // Зелено при ръст, червено при спад – за цената и процента
+    var isUp = a.ChangeAmount >= 0;
+    var trend = isUp ? "up" : "down";
+    var candle = Model.TodayCandle;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Активи</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@a.Symbol</li>
+    </ol>
+</nav>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card p-3 p-md-4 mb-3">
+            <!-- Заглавна част -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="quote-symbol">@a.Symbol</span>
+                <span class="badge @(a.AssetType == AssetType.ETF ? "bg-info text-dark" : "bg-secondary")">@DisplayHelpers.AssetTypeText(a.AssetType)</span>
+            </div>
+            <div class="text-muted mb-3">@a.Name · @a.Exchange: @a.Symbol</div>
+
+            <div class="d-flex flex-wrap align-items-baseline gap-3">
+                <span class="quote-price">@a.CurrentPrice.ToString("N2")</span>
+                <span class="text-muted">@a.Currency</span>
+                <span class="quote-pill @trend">
+                    <i class="bi @(isUp ? "bi-arrow-up" : "bi-arrow-down")"></i>
+                    @Math.Abs(a.ChangePercent).ToString("N2")%
+                </span>
+                <span class="quote-change @trend fw-semibold">
+                    @(isUp ? "+" : "-")@Math.Abs(a.ChangeAmount).ToString("N2") днес
+                </span>
+            </div>
+
+            <div class="small text-muted mt-2">
+                @if (a.PriceUpdatedAt.HasValue)
+                {
+                    <span>Обновена: @a.PriceUpdatedAt.Value.ToLocalTime().ToString("dd.MM, HH:mm")</span>
+                    <span> · </span>
+                }
+                <span>Предходно затваряне: @a.PreviousClose.ToString("N2")</span>
+            </div>
+
+            <!-- Графика: TradingView Symbol Overview със зелени/червени свещи -->
+            <div class="tv-overview mt-3">
+                <div class="tradingview-widget-container">
+                    <div class="tradingview-widget-container__widget"></div>
+                    <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js" async>
+                        {
+                            "symbols": [[@Html.Raw(System.Text.Json.JsonSerializer.Serialize(a.Name)), "@a.TradingViewSymbol|1D"]],
+                            "chartOnly": false,
+                            "width": "100%",
+                            "height": 460,
+                            "autosize": false,
+                            "locale": "en",
+                            "colorTheme": "light",
+                            "showVolume": false,
+                            "showMA": false,
+                            "hideDateRanges": false,
+                            "hideMarketStatus": false,
+                            "hideSymbolLogo": false,
+                            "scalePosition": "right",
+                            "scaleMode": "Normal",
+                            "fontFamily": "-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif",
+                            "fontSize": "11",
+                            "noTimeScale": false,
+                            "valuesTracking": "1",
+                            "changeMode": "price-and-percent",
+                            "chartType": "candlesticks",
+                            "upColor": "#137333",
+                            "downColor": "#c5221f",
+                            "borderUpColor": "#137333",
+                            "borderDownColor": "#c5221f",
+                            "wickUpColor": "#137333",
+                            "wickDownColor": "#c5221f",
+                            "dateRanges": ["1d|1", "5d|5", "1m|30", "6m|1D", "ytd|1D", "12m|1D", "60m|1W", "all|1M"]
+                        }
+                    </script>
+                </div>
+            </div>
+
+            <!-- Показатели -->
+            <div class="quote-stats mt-3">
+                <div class="quote-stat"><span>Отваряне</span><span>@(candle != null ? candle.Open.ToString("N2") : "–")</span></div>
+                <div class="quote-stat"><span>Макс.</span><span>@(candle != null ? candle.High.ToString("N2") : "–")</span></div>
+                <div class="quote-stat"><span>Мин.</span><span>@(candle != null ? candle.Low.ToString("N2") : "–")</span></div>
+                <div class="quote-stat"><span>Предх. затваряне</span><span>@a.PreviousClose.ToString("N2")</span></div>
+                <div class="quote-stat"><span>Борса</span><span>@a.Exchange</span></div>
+                <div class="quote-stat"><span>Сектор</span><span>@(a.Sector ?? "–")</span></div>
+                <div class="quote-stat"><span>Вид</span><span>@DisplayHelpers.AssetTypeText(a.AssetType)</span></div>
+                <div class="quote-stat"><span>Валута</span><span>@a.Currency</span></div>
+                <div class="quote-stat"><span>Промяна днес</span><span class="quote-change @trend">@DisplayHelpers.Percent(a.ChangePercent)</span></div>
+            </div>
+
+            <div class="small text-muted mt-3">
+                <i class="bi bi-info-circle"></i>
+                Графиката показва пазарни данни от TradingView. Цената за сделки в платформата е учебна и може да се различава.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white"><strong>За актива</strong></div>
+            <div class="card-body">
+                <p class="mb-0">@a.Description</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @if (isAuthenticated)
+        {
+            <div class="card mb-3">
+                <div class="card-header bg-white"><strong>Търговия</strong></div>
+                <div class="card-body">
+                    <form asp-controller="Trading" asp-action="Place" method="post" id="tradeForm"
+                          data-price="@a.CurrentPrice.ToString(CultureInfo.InvariantCulture)">
+                        <input type="hidden" asp-for="Trade.AssetId" />
+
+                        <div class="btn-group w-100 mb-3" role="group" aria-label="Посока">
+                            <input type="radio" class="btn-check" asp-for="Trade.OrderSide" value="Buy" id="sideBuy" />
+                            <label class="btn btn-outline-success" for="sideBuy">Купи</label>
+                            <input type="radio" class="btn-check" asp-for="Trade.OrderSide" value="Sell" id="sideSell" />
+                            <label class="btn btn-outline-danger" for="sideSell">Продай</label>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small" asp-for="Trade.OrderType">Вид поръчка</label>
+                            <select asp-for="Trade.OrderType" class="form-select" id="orderType">
+                                <option value="Market">Пазарна – веднага по текущата цена</option>
+                                <option value="Limit">Лимитирана – при достигната цена</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small" asp-for="Trade.Quantity"></label>
+                            <input asp-for="Trade.Quantity" type="number" step="any" min="0.0001" class="form-control" id="quantity" />
+                            <span asp-validation-for="Trade.Quantity" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3 d-none" id="limitPriceGroup">
+                            <label class="form-label small" asp-for="Trade.LimitPrice"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input asp-for="Trade.LimitPrice" type="number" step="0.01" min="0.01" class="form-control" id="limitPrice" />
+                            </div>
+                            <span asp-validation-for="Trade.LimitPrice" class="text-danger small"></span>
+                            <div class="form-text" id="limitHint"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small mb-3">
+                            <span class="text-muted">Приблизителна стойност:</span>
+                            <strong id="estimatedTotal">–</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100" id="submitTrade">Купи</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body small">
+                    <div class="d-flex justify-content-between"><span class="text-muted">Свободни средства</span><strong>@DisplayHelpers.Money(Model.CashBalance)</strong></div>
+                    @if (Model.Position != null)
+                    {
+                        var p = Model.Position;
+                        <hr />
+                        <div class="d-flex justify-content-between"><span class="text-muted">Притежавате</span><strong>@DisplayHelpers.Quantity(p.Quantity) бр.</strong></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Средна покупна цена</span><span>@DisplayHelpers.Money(p.AveragePurchasePrice)</span></div>
+                        <div class="d-flex justify-content-between"><span class="text-muted">Текуща стойност</span><span>@DisplayHelpers.Money(p.MarketValue)</span></div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Печалба/загуба</span>
+                            <span class="@DisplayHelpers.ChangeClass(p.UnrealizedProfitLoss)">@DisplayHelpers.SignedMoney(p.UnrealizedProfitLoss) (@DisplayHelpers.Percent(p.UnrealizedProfitLossPercent))</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted mt-2">Нямате позиция в този актив.</div>
+                    }
+                </div>
+            </div>
+
+            <form asp-controller="Watchlist" asp-action="Toggle" method="post">
+                <input type="hidden" name="assetId" value="@a.Id" />
+                <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                @if (Model.IsInWatchlist)
+                {
+                    <button type="submit" class="btn btn-warning w-100"><i class="bi bi-star-fill"></i> В списъка за наблюдение</button>
+                }
+                else
+                {
+                    <button type="submit" class="btn btn-outline-warning w-100"><i class="bi bi-star"></i> Добави за наблюдение</button>
+                }
+            </form>
+
+            <button type="button" class="btn btn-outline-primary w-100 mt-2"
+                    data-chat-question="Какви са основните характеристики и рискове при инвестиция в @a.Symbol (@a.Name)?">
+                <i class="bi bi-robot"></i> Попитай AI за @a.Symbol
+            </button>
+
+            <div class="card mt-3">
+                <div class="card-header bg-white"><strong>Ценово известие</strong></div>
+                <div class="card-body">
+                    <form asp-controller="Alerts" asp-action="Create" method="post">
+                        <input type="hidden" name="NewAlert.AssetId" value="@a.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                        <div class="input-group input-group-sm">
+                            <select name="NewAlert.Condition" class="form-select">
+                                <option value="Above">≥ над</option>
+                                <option value="Below">≤ под</option>
+                            </select>
+                            <span class="input-group-text">$</span>
+                            <input name="NewAlert.TargetPrice" type="number" step="0.01" min="0.01" class="form-control"
+                                   value="@Math.Round(a.CurrentPrice, 2).ToString(CultureInfo.InvariantCulture)" required />
+                            <button type="submit" class="btn btn-outline-secondary" title="Създай известие"><i class="bi bi-bell"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="card p-4 text-center">
+                <i class="bi bi-lock fs-2 text-muted"></i>
+                <p class="mt-2">Влезте, за да купувате и продавате с виртуалните си $10 000.</p>
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Context.Request.Path">Вход</a>
+                <a class="btn btn-link" asp-area="Identity" asp-page="/Account/Register">Регистрация</a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/trade.js" asp-append-version="true"></script>
+}

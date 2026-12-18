@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Начало";
+}
+
+<section class="hero mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <h1 class="display-5 fw-bold">Научи се да инвестираш – без риск</h1>
+            <p class="lead mb-4">
+                Получаваш виртуални $10 000, купуваш и продаваш реални акции и ETF-и в симулация,
+                а AI асистентът ти обяснява всичко по пътя.
+            </p>
+            <a class="btn btn-primary btn-lg me-2" asp-area="Identity" asp-page="/Account/Register">Започни безплатно</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Assets" asp-action="Index">Разгледай активите</a>
+        </div>
+        <div class="col-lg-5 text-center d-none d-lg-block">
+            <i class="bi bi-graph-up-arrow hero-icon"></i>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3">
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 p-3">
+            <i class="bi bi-cash-coin fs-2 text-primary"></i>
+            <h5 class="mt-2">Симулирана търговия</h5>
+            <p class="text-muted small mb-0">Пазарни поръчки с виртуален баланс и реалистичен портфейл.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 p-3">
+            <i class="bi bi-hourglass-split fs-2 text-primary"></i>
+            <h5 class="mt-2">Лимитирани поръчки</h5>
+            <p class="text-muted small mb-0">Задай цена – системата изпълнява поръчката автоматично.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 p-3">
+            <i class="bi bi-robot fs-2 text-primary"></i>
+            <h5 class="mt-2">AI асистент</h5>
+            <p class="text-muted small mb-0">Задай въпрос от всяка страница – обяснения на разбираем език.</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card h-100 p-3">
+            <i class="bi bi-star fs-2 text-primary"></i>
+            <h5 class="mt-2">Графики и наблюдение</h5>
+            <p class="text-muted small mb-0">Дневни графики, списък за наблюдение и ценови известия.</p>
+        </div>
+    </div>
+</div>

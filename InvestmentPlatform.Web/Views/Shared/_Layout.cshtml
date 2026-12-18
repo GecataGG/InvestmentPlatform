@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – InvestLab</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-xl">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-graph-up-arrow"></i> InvestLab
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Меню">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i> Табло</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-controller="Assets" asp-action="Index"><i class="bi bi-bar-chart-line"></i> Активи</a></li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-controller="Portfolio" asp-action="Index"><i class="bi bi-briefcase"></i> Портфейл</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Orders" asp-action="Index"><i class="bi bi-receipt"></i> Поръчки</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Watchlist" asp-action="Index"><i class="bi bi-star"></i> Наблюдение</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-controller="Alerts" asp-action="Index"><i class="bi bi-bell"></i> Известия</a></li>
+                        }
+                    </ul>
+
+                    <partial name="_SearchBarPartial" />
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container-xl py-4">
+        <partial name="_AlertsPartial" />
+        @RenderBody()
+    </main>
+
+    <footer class="border-top py-3 mt-4 small text-muted">
+        <div class="container-xl">
+            <i class="bi bi-info-circle"></i>
+            InvestLab е образователна платформа. Всички сделки са симулирани с виртуални пари и не представляват инвестиционен съвет.
+        </div>
+    </footer>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @await Component.InvokeAsync("ChatSidebar", new
+        {
+            assetId = ViewData["ChatAssetId"] as int?,
+            assetSymbol = ViewData["ChatAssetSymbol"] as string
+        })
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/search.js" asp-append-version="true"></script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,148 @@
+﻿@model OrdersViewModel
+@{
+    ViewData["Title"] = "Поръчки";
+}
+
+<h2 class="mb-3">Поръчки и сделки</h2>
+
+<ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabPending" type="button" role="tab">
+            Чакащи <span class="badge bg-warning text-dark">@Model.Pending.Count()</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabHistory" type="button" role="tab">
+            История на поръчките <span class="badge bg-secondary">@Model.History.Count()</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTransactions" type="button" role="tab">
+            Сделки <span class="badge bg-secondary">@Model.Transactions.Count()</span>
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Чакащи -->
+    <div class="tab-pane fade show active" id="tabPending" role="tabpanel">
+        <div class="card">
+            @if (!Model.Pending.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    Нямате чакащи поръчки. Лимитирана поръчка се създава от страницата на актив.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>Създадена</th><th>Актив</th><th>Посока</th><th class="text-end">Количество</th><th class="text-end">Лимит</th><th class="text-end">Текуща стойност</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model.Pending)
+                            {
+                                <tr>
+                                    <td class="small">@o.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td><a asp-controller="Assets" asp-action="Details" asp-route-id="@o.AssetId" class="fw-bold">@o.Symbol</a></td>
+                                    <td><span class="badge @(o.OrderSide == OrderSide.Buy ? "bg-success" : "bg-danger")">@DisplayHelpers.OrderSideText(o.OrderSide)</span></td>
+                                    <td class="text-end">@DisplayHelpers.Quantity(o.Quantity)</td>
+                                    <td class="text-end">@(o.LimitPrice.HasValue ? DisplayHelpers.Money(o.LimitPrice.Value) : "–")</td>
+                                    <td class="text-end">@DisplayHelpers.Money(o.EstimatedTotal)</td>
+                                    <td class="text-end">
+                                        <form asp-action="Cancel" asp-route-id="@o.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Да отменя ли поръчката?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Отмени</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white small text-muted">
+                    <i class="bi bi-info-circle"></i> Системата проверява чакащите поръчки автоматично на всеки няколко секунди.
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- История на поръчките -->
+    <div class="tab-pane fade" id="tabHistory" role="tabpanel">
+        <div class="card">
+            @if (!Model.History.Any())
+            {
+                <div class="p-4 text-center text-muted">Още нямате обработени поръчки.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr><th>Дата</th><th>Актив</th><th>Вид</th><th>Посока</th><th class="text-end">Количество</th><th class="text-end">Цена</th><th>Статус</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model.History)
+                            {
+                                var date = o.ExecutedAt ?? o.CancelledAt ?? o.CreatedAt;
+                                var price = o.ExecutedPrice ?? o.LimitPrice;
+                                <tr>
+                                    <td class="small">@date.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td class="fw-bold">@o.Symbol</td>
+                                    <td>@DisplayHelpers.OrderTypeText(o.OrderType)</td>
+                                    <td>@DisplayHelpers.OrderSideText(o.OrderSide)</td>
+                                    <td class="text-end">@DisplayHelpers.Quantity(o.Quantity)</td>
+                                    <td class="text-end">@(price.HasValue ? DisplayHelpers.Money(price.Value) : "–")</td>
+                                    <td>
+                                        <span class="badge @DisplayHelpers.OrderStatusBadge(o.Status)">@DisplayHelpers.OrderStatusText(o.Status)</span>
+                                        @if (!string.IsNullOrEmpty(o.RejectionReason))
+                                        {
+                                            <div class="small text-danger">@o.RejectionReason</div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Сделки -->
+    <div class="tab-pane fade" id="tabTransactions" role="tabpanel">
+        <div class="card">
+            @if (!Model.Transactions.Any())
+            {
+                <div class="p-4 text-center text-muted">Още нямате сделки.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead class="table-light">
+                            <tr><th>Дата</th><th>Вид</th><th>Актив</th><th class="text-end">Количество</th><th class="text-end">Цена</th><th class="text-end">Общо</th><th class="text-end">Реализиран резултат</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var t in Model.Transactions)
+                            {
+                                <tr>
+                                    <td class="small">@t.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td><span class="badge @(t.TransactionType == TransactionType.Buy ? "bg-success" : "bg-danger")">@(t.TransactionType == TransactionType.Buy ? "Покупка" : "Продажба")</span></td>
+                                    <td class="fw-bold">@t.Symbol</td>
+                                    <td class="text-end">@DisplayHelpers.Quantity(t.Quantity)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(t.Price)</td>
+                                    <td class="text-end">@DisplayHelpers.Money(t.TotalAmount)</td>
+                                    <td class="text-end @(t.RealizedProfitLoss.HasValue ? DisplayHelpers.ChangeClass(t.RealizedProfitLoss.Value) : "")">
+                                        @(t.RealizedProfitLoss.HasValue ? DisplayHelpers.SignedMoney(t.RealizedProfitLoss.Value) : "–")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

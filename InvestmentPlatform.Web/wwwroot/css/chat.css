@@ -1,0 +1,266 @@
+﻿/* Плаваща икона */
+.chat-fab {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    width: 58px;
+    height: 58px;
+    border: 0;
+    border-radius: 50%;
+    background: #0d6efd;
+    color: #fff;
+    font-size: 1.5rem;
+    box-shadow: 0 6px 20px rgba(13, 110, 253, 0.4);
+    z-index: 1060;
+    transition: transform 0.15s ease;
+}
+
+    .chat-fab:hover {
+        background: #0b5ed7;
+        transform: scale(1.06);
+    }
+
+.chat-open .chat-fab {
+    display: none;
+}
+
+/* Страничен панел */
+.chat-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 400px;
+    max-width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+    z-index: 1070;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+}
+
+    .chat-panel.open {
+        transform: translateX(0);
+    }
+
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: #0d1b2a;
+    color: #fff;
+}
+
+    .chat-header button {
+        background: transparent;
+        border: 0;
+        color: #fff;
+        font-size: 1.1rem;
+        padding: 0.25rem 0.4rem;
+        opacity: 0.8;
+    }
+
+        .chat-header button:hover {
+            opacity: 1;
+        }
+
+.chat-context {
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    background: #eef4ff;
+    color: #0d47a1;
+}
+
+/* История */
+.chat-history {
+    max-height: 40%;
+    overflow-y: auto;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.chat-history-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6c757d;
+    padding: 0.5rem 1rem;
+}
+
+.chat-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+.chat-history-text {
+    flex: 1;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Съобщения */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    background: #f7f9fc;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.chat-msg {
+    display: flex;
+}
+
+.chat-msg-user {
+    justify-content: flex-end;
+}
+
+.chat-bubble {
+    max-width: 85%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 1rem;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-msg-user .chat-bubble {
+    background: #0d6efd;
+    color: #fff;
+    border-bottom-right-radius: 0.25rem;
+}
+
+.chat-msg-assistant .chat-bubble {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-bottom-left-radius: 0.25rem;
+}
+
+.chat-msg-error .chat-bubble {
+    background: #fdecea;
+    color: #842029;
+    border: 1px solid #f5c2c7;
+}
+
+.chat-sources {
+    margin-top: 0.4rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid #edf0f4;
+    font-size: 0.75rem;
+    color: #6c757d;
+    white-space: normal;
+}
+
+/* Индикатор "пише..." */
+.chat-typing span {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin: 0 2px;
+    border-radius: 50%;
+    background: #adb5bd;
+    animation: chat-blink 1.2s infinite both;
+}
+
+    .chat-typing span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .chat-typing span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+@keyframes chat-blink {
+    0%, 80%, 100% {
+        opacity: 0.3;
+    }
+
+    40% {
+        opacity: 1;
+    }
+}
+
+/* Готови въпроси */
+.chat-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    background: #f7f9fc;
+}
+
+    .chat-suggestions button {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.7rem;
+        border: 1px solid #cfe0ff;
+        border-radius: 999px;
+        background: #fff;
+        color: #0d6efd;
+    }
+
+        .chat-suggestions button:hover {
+            background: #eef4ff;
+        }
+
+/* Поле за писане */
+.chat-input {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border-top: 1px solid #e9ecef;
+}
+
+    .chat-input textarea {
+        flex: 1;
+        resize: none;
+        max-height: 120px;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.75rem;
+        font-size: 0.92rem;
+    }
+
+        .chat-input textarea:focus {
+            outline: none;
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+    .chat-input button {
+        width: 42px;
+        border: 0;
+        border-radius: 0.75rem;
+        background: #0d6efd;
+        color: #fff;
+    }
+
+        .chat-input button:disabled {
+            opacity: 0.6;
+        }
+
+.chat-disclaimer {
+    font-size: 0.7rem;
+    color: #6c757d;
+    text-align: center;
+    padding: 0 0.75rem 0.6rem;
+}
+
+@media (max-width: 576px) {
+    .chat-panel {
+        width: 100%;
+    }
+
+    .chat-fab {
+        right: 16px;
+        bottom: 16px;
+    }
+}
